@@ -1,0 +1,8 @@
+*.csv
+*.zip
+.env
+.vscode/
+.ipynb_checkpoints/
+__pycache__/
+model.joblib
+node_modules/
