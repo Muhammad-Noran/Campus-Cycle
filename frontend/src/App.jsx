@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import {
   Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
+import Heatmap from './Heatmap.jsx'
 import PredictForm from './PredictForm.jsx'
+import RecordsTable from './RecordsTable.jsx'
 
 const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -32,19 +34,21 @@ export default function App() {
   const [monthly, setMonthly] = useState([])
   const [weekend, setWeekend] = useState([])
   const [weather, setWeather] = useState([])
+  const [heatmap, setHeatmap] = useState([])
   const [error, setError] = useState('')
+  // The chosen filters as a URL query, e.g. "season=3&weather=1"
+  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '')).toString()
 
   // Runs when the page opens and again whenever a filter changes
   useEffect(() => {
-    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== ''))
     const get = (path) =>
-      fetch(`${API}${path}?${params}`).then((res) => {
+      fetch(`${API}${path}?${query}`).then((res) => {
         if (!res.ok) throw new Error('Request failed')
         return res.json()
       })
     let ignore = false
-    Promise.all(['kpis', 'hourly', 'monthly', 'weekend', 'weather'].map((name) => get(`/stats/${name}`)))
-      .then(([k, h, m, we, w]) => {
+    Promise.all(['kpis', 'hourly', 'monthly', 'weekend', 'weather', 'heatmap'].map((name) => get(`/stats/${name}`)))
+      .then(([k, h, m, we, w, hm]) => {
         if (ignore) return
         setKpis(k)
         setHourly(h)
@@ -56,11 +60,12 @@ export default function App() {
           byHour[row.hour] = { ...byHour[row.hour], hour: row.hour, [row.weekend ? 'Weekend' : 'Weekday']: row.count }
         })
         setWeekend(Object.values(byHour).sort((a, b) => a.hour - b.hour))
+        setHeatmap(hm)
         setError('')
       })
       .catch(() => !ignore && setError('Cannot reach the backend. Is it running?'))
     return () => { ignore = true }
-  }, [filters])
+  }, [query])
 
   const change = (e) => setFilters({ ...filters, [e.target.name]: e.target.value })
 
@@ -143,7 +148,9 @@ export default function App() {
       <SimpleBarChart title="Average rentals by month" data={monthly} xKey="month" color="#059669" />
       <SimpleBarChart title="Average rentals by weather" data={weather} xKey="weather" color="#7c3aed" />
 
+      <Heatmap data={heatmap} />
       <PredictForm api={API} />
+      <RecordsTable api={API} query={query} />
     </main>
   )
 }
