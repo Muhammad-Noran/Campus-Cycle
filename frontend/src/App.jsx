@@ -1,12 +1,37 @@
 import { useEffect, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts'
+import PredictForm from './PredictForm.jsx'
 
 const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const WEATHER = { 1: 'Clear', 2: 'Mist / cloudy', 3: 'Light rain / snow', 4: 'Heavy rain / snow' }
+
+function SimpleBarChart({ title, data, xKey, color }) {
+  return (
+    <>
+      <h2>{title}</h2>
+      <ResponsiveContainer width="100%" height={300}>
+        <BarChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey={xKey} />
+          <YAxis />
+          <Tooltip />
+          <Bar dataKey="count" name="Average rentals" fill={color} />
+        </BarChart>
+      </ResponsiveContainer>
+    </>
+  )
+}
 
 export default function App() {
   const [filters, setFilters] = useState({ start: '', end: '', season: '', weather: '', workingday: '' })
   const [kpis, setKpis] = useState(null)
   const [hourly, setHourly] = useState([])
+  const [monthly, setMonthly] = useState([])
+  const [weekend, setWeekend] = useState([])
+  const [weather, setWeather] = useState([])
   const [error, setError] = useState('')
 
   // Runs when the page opens and again whenever a filter changes
@@ -18,11 +43,19 @@ export default function App() {
         return res.json()
       })
     let ignore = false
-    Promise.all([get('/stats/kpis'), get('/stats/hourly')])
-      .then(([k, h]) => {
+    Promise.all(['kpis', 'hourly', 'monthly', 'weekend', 'weather'].map((name) => get(`/stats/${name}`)))
+      .then(([k, h, m, we, w]) => {
         if (ignore) return
         setKpis(k)
         setHourly(h)
+        setMonthly(m.map((row) => ({ ...row, month: MONTHS[row.month - 1] })))
+        setWeather(w.map((row) => ({ ...row, weather: WEATHER[row.weather] })))
+        // Put weekday and weekend values for the same hour into one row
+        const byHour = {}
+        we.forEach((row) => {
+          byHour[row.hour] = { ...byHour[row.hour], hour: row.hour, [row.weekend ? 'Weekend' : 'Weekday']: row.count }
+        })
+        setWeekend(Object.values(byHour).sort((a, b) => a.hour - b.hour))
         setError('')
       })
       .catch(() => !ignore && setError('Cannot reach the backend. Is it running?'))
@@ -45,8 +78,8 @@ export default function App() {
       {error && <p className="error">{error}</p>}
 
       <div className="filters">
-        <label>From <input type="date" name="start" value={filters.start} onChange={change} /></label>
-        <label>To <input type="date" name="end" value={filters.end} onChange={change} /></label>
+        <label>From <input type="date" name="start" min="2011-01-01" max="2012-12-19" value={filters.start} onChange={change} /></label>
+        <label>To <input type="date" name="end" min="2011-01-01" max="2012-12-19" value={filters.end} onChange={change} /></label>
         <label>Season
           <select name="season" value={filters.season} onChange={change}>
             <option value="">All</option>
@@ -93,6 +126,24 @@ export default function App() {
           <Bar dataKey="count" name="Rentals" fill="#2563eb" />
         </BarChart>
       </ResponsiveContainer>
+
+      <h2>Weekday vs weekend</h2>
+      <ResponsiveContainer width="100%" height={300}>
+        <LineChart data={weekend}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="hour" />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Line dataKey="Weekday" stroke="#2563eb" strokeWidth={2} dot={false} />
+          <Line dataKey="Weekend" stroke="#ea580c" strokeWidth={2} dot={false} />
+        </LineChart>
+      </ResponsiveContainer>
+
+      <SimpleBarChart title="Average rentals by month" data={monthly} xKey="month" color="#059669" />
+      <SimpleBarChart title="Average rentals by weather" data={weather} xKey="weather" color="#7c3aed" />
+
+      <PredictForm api={API} />
     </main>
   )
 }
