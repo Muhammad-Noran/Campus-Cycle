@@ -114,3 +114,18 @@ class Inputs(BaseModel):
 def predict(x: Inputs):
     value = model.predict(pd.DataFrame([x.model_dump()]))[0]
     return {"predicted_rentals": max(0, round(float(value)))}
+from fastapi import HTTPException
+from rag import ask
+
+
+class Question(BaseModel):
+    question: str
+
+
+@app.post("/chat")
+def chat(q: Question):
+    try:
+        return ask(q.question)
+    except Exception as error:
+        print("Chat error:", error)
+        raise HTTPException(503, "The chatbot is busy. Please try again in a minute.")
