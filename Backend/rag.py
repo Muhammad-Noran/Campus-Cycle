@@ -1,5 +1,5 @@
 import os
-
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -30,7 +30,13 @@ def get_index():
     if INDEX.exists():
         # safe here because we created this file ourselves
         return FAISS.load_local(str(INDEX), embeddings, allow_dangerous_deserialization=True)
-    index = FAISS.from_documents(load_chunks(), embeddings)
+    chunks = load_chunks()
+    print("Total chunks:", len(chunks))
+    index = FAISS.from_documents(chunks[:80], embeddings)
+    for start in range(80, len(chunks), 80):
+        print("Waiting 65 seconds for the free limit...")
+        time.sleep(65)
+        index.add_documents(chunks[start:start + 80])
     index.save_local(str(INDEX))
     return index
 
@@ -60,7 +66,7 @@ def ask(question):
 
 
 if __name__ == "__main__":
-       for q in ["How does station spacing affect bike share ridership?", "What do the season numbers mean in the dataset?"]:
+    for q in ["How does weather affect bike rentals?", "Who won the 2022 football World Cup?"]:
         result = ask(q)
         print("\nQ:", q)
         print(result["answer"].encode("ascii", "replace").decode())
