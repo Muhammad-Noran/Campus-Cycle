@@ -34,15 +34,26 @@ export function Assistant() {
   const [answer, setAnswer] = useState('')
   const [sources, setSources] = useState([])
 
+  const [loading, setLoading] = useState(false)
+
   async function send() {
-    const res = await fetch(`${API}/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question }),
-    })
-    const data = await res.json()
-    setAnswer(data.answer || data.detail)
-    setSources(data.sources || [])
+    setLoading(true)
+    setAnswer('')
+    setSources([])
+    try {
+      const res = await fetch(`${API}/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      })
+      const data = await res.json()
+      setAnswer(data.answer || data.detail)
+      setSources(data.sources || [])
+    } catch {
+      setAnswer('Could not reach the server. Please check that the backend is running.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -53,9 +64,10 @@ export function Assistant() {
         onChange={(e) => setQuestion(e.target.value)}
         placeholder="Ask about bike sharing"
       />
-      <button onClick={send} disabled={!question.trim()}>
+      <button onClick={send} disabled={loading || !question.trim()}>
         Ask
       </button>
+      {loading && <p>Thinking...</p>}
       <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
       {sources.length > 0 && (
         <div>
