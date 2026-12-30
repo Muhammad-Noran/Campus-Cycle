@@ -41,6 +41,7 @@ export default function EdaCharts() {
   return (
     <div>
       <StatChart title="Average rentals by month" path="/stats/monthly" xKey="month" />
+      <StatChart title="Average rentals by weather type" path="/stats/weather" xKey="weather" />
     </div>
   )
 }
