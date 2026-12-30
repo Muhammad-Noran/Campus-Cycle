@@ -32,6 +32,7 @@ export function Insights() {
 export function Assistant() {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
+  const [sources, setSources] = useState([])
 
   async function send() {
     const res = await fetch(`${API}/chat`, {
@@ -41,6 +42,7 @@ export function Assistant() {
     })
     const data = await res.json()
     setAnswer(data.answer || data.detail)
+    setSources(data.sources || [])
   }
 
   return (
@@ -55,6 +57,19 @@ export function Assistant() {
         Ask
       </button>
       <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
+      {sources.length > 0 && (
+        <div>
+          <h3>Retrieved passages</h3>
+          <ul>
+            {sources.map((s) => (
+              <li key={s.number}>
+                [{s.number}] {s.file}, page {s.page}
+                <p>{s.snippet}...</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
