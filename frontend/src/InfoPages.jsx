@@ -1,3 +1,7 @@
+import { useState } from 'react'
+
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+
 const FINDINGS = [
   ['Hour', 'Most bikes are rented at 5 pm, then 6 pm and 8 am. Very few are rented around 4 am.'],
   ['Working days', 'Working days peak around 8 am and 5 pm. Other days are busiest from late morning to afternoon.'],
@@ -26,10 +30,31 @@ export function Insights() {
 }
 
 export function Assistant() {
+  const [question, setQuestion] = useState('')
+  const [answer, setAnswer] = useState('')
+
+  async function send() {
+    const res = await fetch(`${API}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    })
+    const data = await res.json()
+    setAnswer(data.answer || data.detail)
+  }
+
   return (
     <section>
       <h2>AI knowledge assistant</h2>
-      <p>The assistant is not connected yet. It will answer questions from project documents and show its sources.</p>
+      <input
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        placeholder="Ask about bike sharing"
+      />
+      <button onClick={send} disabled={!question.trim()}>
+        Ask
+      </button>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{answer}</p>
     </section>
   )
 }
@@ -51,10 +76,27 @@ export function About() {
         they add up to the answer.
       </p>
       <table className="records">
-        <thead><tr><th>Test result</th><th>MAE</th><th>RMSE</th><th>R²</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Test result</th>
+            <th>MAE</th>
+            <th>RMSE</th>
+            <th>R&sup2;</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr><td>Baseline</td><td>176.6</td><td>233.9</td><td>-0.156</td></tr>
-          <tr><td>Linear regression</td><td>98.2</td><td>131.1</td><td>0.637</td></tr>
+          <tr>
+            <td>Baseline</td>
+            <td>176.6</td>
+            <td>233.9</td>
+            <td>-0.156</td>
+          </tr>
+          <tr>
+            <td>Linear regression</td>
+            <td>98.2</td>
+            <td>131.1</td>
+            <td>0.637</td>
+          </tr>
         </tbody>
       </table>
       <h3>Limitations</h3>
