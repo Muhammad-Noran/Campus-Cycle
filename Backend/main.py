@@ -116,7 +116,7 @@ def predict(x: Inputs):
     return {"predicted_rentals": max(0, round(float(value)))}
 from fastapi import HTTPException
 from rag import ask
-
+from stats_chat import stats_answer
 
 class Question(BaseModel):
     question: str
@@ -124,6 +124,9 @@ class Question(BaseModel):
 
 @app.post("/chat")
 def chat(q: Question):
+    result = stats_answer(q.question, df)
+    if result:
+        return result
     try:
         return ask(q.question)
     except Exception as error:

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import EdaCharts from './EdaCharts.jsx'
 
 const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
@@ -17,6 +18,7 @@ export function Insights() {
   return (
     <section>
       <h2>EDA and insights</h2>
+      <EdaCharts />
       <div className="cards">
         {FINDINGS.map(([title, text]) => (
           <div className="card finding" key={title}>
