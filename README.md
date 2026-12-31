@@ -92,3 +92,17 @@ You need Python and Node.js. The commands below are for Windows PowerShell.
 |---|---|---|
 | `VITE_API_URL` | frontend | `http://127.0.0.1:8000` |
 | `FRONTEND_URL` | backend | `http://localhost:5173` |
+
+## Screenshots
+
+### Overview
+![Overview page](screenshots/overview.png)
+
+### EDA and insights
+![EDA page](screenshots/eda.png)
+
+### Predictions
+![Predictions page](screenshots/predict.png)
+
+### AI Assistant
+![AI Assistant page](screenshots/chat.png)
