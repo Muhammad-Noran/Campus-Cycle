@@ -46,7 +46,7 @@ def ask(question):
     context = ""
     sources = []
     for number, doc in enumerate(docs, start=1):
-        name = Path(doc.metadata["source"]).name
+        name = doc.metadata["source"].replace("\\", "/").split("/")[-1]
         page = doc.metadata.get("page", 0) + 1
         context += f"[{number}] {doc.page_content}\n\n"
         sources.append({"number": number, "file": name, "page": page, "snippet": doc.page_content[:200]})
