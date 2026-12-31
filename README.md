@@ -3,15 +3,30 @@
 A dashboard that explores hourly bike rental demand and estimates it with linear regression.
 Introduction to Data Science semester project.
 
+## Live links
+
+- Dashboard (Vercel): https://campuscycle-hazel.vercel.app
+- Backend API docs (Railway): https://backend-production-26f4bac2.up.railway.app/docs
+
+## Chatbot
+
+Documents are split into chunks, turned into Gemini embeddings and searched with FAISS (using LangChain).
+Gemini answers only from the retrieved passages. Dataset questions such as total rentals are calculated by the backend.
+To run it locally, copy `.env.example` to `.env` and add your Gemini API key.
+
+## Docker
+
+A `Dockerfile` for the backend is included. It needs `train.csv` in the project folder.
+
 ## Features
 
 - Overview with key figures and average rentals by hour
 - Explore Data: filters, weekday vs weekend, month, weather, hour-by-day heatmap and a searchable, sortable records table
 - EDA & Insights: main findings from the notebook
 - Predictions: estimated rentals for a chosen hour and weather
-- AI Assistant: planned, not connected yet
-- About: data, method and limitations
 
+- About: data, method and limitations
+- AI Assistant: chatbot that answers from bike-sharing documents and shows its sources
 ## Tech stack
 
 Python, pandas, scikit-learn, FastAPI, React, Recharts, Vite.
